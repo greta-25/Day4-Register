@@ -1,0 +1,47 @@
+=============== TESTBENCH ==============
+module tb;
+  
+  reg clk, reset_n, en, d;
+  wire q;
+  register dut ( clk, reset_n, en, d, q);
+  
+  integer i;
+  initial 
+    begin
+      clk = 0;
+      forever #5 clk = ~clk;
+      
+    end
+  initial
+    begin
+  		reset_n = 0; en = 0; d=0;
+      @(negedge clk);
+     	reset_n = 1;
+		$monitor("clk is %b, reset_n is %b, en is %b, d is %b, q is %b", clk, reset_n, en, d, q);
+      for(i=0; i <4; i++)
+			begin 
+      			  @(negedge clk);
+              {en,d} = i[1:0];
+              #1;
+            
+    		end
+      #20;
+      $stop;
+    end
+endmodule
+=============== DESIGN =================
+
+module register ( input clk, input reset_n, input en, input d, output reg q);
+  always @(posedge clk or negedge reset_n)
+    begin 
+      if (!reset_n)
+        
+          q <= 1'b0;
+        
+      else if ( en)
+			q <=d;
+      
+      else 
+        	q<=q;
+    end
+endmodule
